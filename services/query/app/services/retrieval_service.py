@@ -7,9 +7,13 @@ from app.services.embedding_service import generate_query_embedding
 
 from app.services.reciprocal_rank_fusion import reciprocal_rank_fusion
 
+from app.services.reranker import rerank_documents
+
+
 async def retrieve_chunks(
         question:str,
-        top_k:int= 30
+        top_k:int= 30,
+        final_k: int = 5
 )-> list[dict]:
 
     #step 1 Generate embedding for the question
@@ -29,5 +33,13 @@ async def retrieve_chunks(
         ]
     )
 
-    # Step 4: Return the top ranked chunks
-    return fused_results[:top_k]
+    #step 4: Rerank fused results 
+    reranked_results = await asyncio.to_thread(
+        rerank_documents,
+        question,
+        fused_results,
+        final_k
+    )
+
+    # Step 5: Return the top ranked chunks
+    return reranked_results

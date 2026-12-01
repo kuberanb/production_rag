@@ -11,6 +11,7 @@ from shared.database import (
 )
 
 from shared.exceptions import RAGException
+from app.api.chat import router as chat_router
 
 
 @asynccontextmanager
@@ -31,6 +32,8 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+app.include_router(chat_router)
 
 
 @app.exception_handler(RAGException)
