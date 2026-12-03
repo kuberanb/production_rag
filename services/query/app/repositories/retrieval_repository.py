@@ -4,7 +4,7 @@ from shared.database import get_pool
 
 async def vector_search(embedding:list[float],top_k:int = 30 )->list[asyncpg.Record]:
 
-    pool = get_pool()
+    pool = await get_pool()
 
     query = """
         SELECT
@@ -35,6 +35,7 @@ async def vector_search(embedding:list[float],top_k:int = 30 )->list[asyncpg.Rec
             embedding,
             top_k
         )
+        return results
 
 
 async def keyword_search(

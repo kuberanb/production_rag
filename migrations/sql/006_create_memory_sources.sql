@@ -1,3 +1,6 @@
+CREATE UNIQUE INDEX IF NOT EXISTS uq_messages_id_conversation
+ON messages(id, conversation_id);
+
 CREATE TABLE memory_sources (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 

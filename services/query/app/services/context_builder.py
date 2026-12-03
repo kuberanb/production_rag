@@ -10,7 +10,7 @@ def build_context(
     for index, doc in enumerate(documents,start=1):
 
         # Extract document text
-        text = doc.get("text","").strip()
+        text = doc.get("content","").strip()
 
         # Skip empty documents
         if not text:
@@ -27,9 +27,6 @@ def build_context(
 
         context_parts.append(context_part)
 
-        # Combine all chunks into one context
-        context = "\n\n---\n\n".join(context_parts)
-
-        return context
+    return "\n\n---\n\n".join(context_parts)
 
 

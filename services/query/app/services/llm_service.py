@@ -28,7 +28,7 @@ Do not make up information.
             },
             {
                 "role":"user",
-                "content:":f"""
+                "content":f"""
 Context:{context}
 
 Question:{question}

@@ -49,7 +49,7 @@ async def rag_exception_handler(
 
 @app.get("/health")
 async def health_check():
-    pool = get_pool()
+    pool = await get_pool()
 
     result = await pool.fetchval("SELECT 1")
 

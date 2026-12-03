@@ -8,9 +8,12 @@ model = CrossEncoder(
 
 def rerank_documents(query,documents,top_k=5):
 
+    if not documents:
+        return []
+
     # create query and document pair
     pairs = [
-        [query, document["text"]]
+        [query, document["content"]]
         for document in documents
     ]
 
