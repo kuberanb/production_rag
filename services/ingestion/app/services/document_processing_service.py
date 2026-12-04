@@ -5,6 +5,7 @@ from uuid import UUID
 
 import fitz
 
+from services.query.app.services.cache_service import rotate_version
 from shared.database import (
     connect_to_database,
     close_database_connection,
@@ -159,6 +160,9 @@ async def process_document_async(
             f"Generated {len(embeddings)} embeddings"
         )
 
+        # Invalidate old answers before the document changes.
+        await rotate_version()
+
         # 9. Insert chunks and embeddings
         inserted_count = await insert_document_chunks(
             document_uuid,
@@ -173,6 +177,8 @@ async def process_document_async(
             error_message=None,
             chunk_count=inserted_count,
         )
+        # Invalidate answers created while the document was processing.
+        await rotate_version()
 
         print(
             f"Document {document_id} processed successfully. "

@@ -13,11 +13,13 @@ from app.services.reranker import rerank_documents
 async def retrieve_chunks(
         question:str,
         top_k:int= 30,
-        final_k: int = 5
+        final_k: int = 5,
+        query_embedding: list[float] | None = None,
 )-> list[dict]:
 
     #step 1 Generate embedding for the question
-    query_embedding = await generate_query_embedding(question=question)
+    if query_embedding is None:
+        query_embedding = await generate_query_embedding(question=question)
 
     # Step 2: Run vector search and keyword search concurrently
     vector_results, keyword_results = await asyncio.gather(

@@ -5,6 +5,7 @@ from uuid import uuid4
 from uuid import UUID
 
 from shared.exceptions import DocumentNotFoundError
+from services.query.app.services.cache_service import rotate_version
 from services.ingestion.app.workers.tasks.document_tasks import process_document
 
 from services.ingestion.app.repositories.document_repository import (
@@ -114,6 +115,9 @@ async def delete_document(document_id: UUID):
             "Cannot delete a document while it is processing"
         )
 
+    # Keep cached answers out of use while the document is deleted.
+    await rotate_version()
+
     # Delete the database record and associated chunks.
     deleted_document = await delete_document_by_id(document_id)
 
@@ -121,6 +125,7 @@ async def delete_document(document_id: UUID):
         raise ValueError(
             "Document could not be deleted. It may have started processing."
         )
+    await rotate_version()
 
     # Delete the physical PDF file.
     file_path = Path(deleted_document["file_path"])
