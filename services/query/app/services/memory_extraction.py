@@ -2,7 +2,7 @@
 import json
 import logging
 
-from openai import AsyncOpenAI
+from openai import AsyncOpenAI, RateLimitError
 
 from shared.config import settings
 from app.schemas.memory import MemoryExtractionResult
@@ -11,7 +11,8 @@ from app.schemas.memory import MemoryExtractionResult
 logger = logging.getLogger(__name__)
 
 client = AsyncOpenAI(
-    api_key=settings.openai_api_key
+    api_key=settings.openai_api_key,
+    max_retries=3,
 )
 
 
@@ -97,20 +98,30 @@ async def extract_memories(
     )
 
     # Ask the LLM to extract structured memories.
-    response = await client.chat.completions.parse(
-        model=settings.llm_model,
-        messages=[
-            {
-                "role": "system",
-                "content": system_prompt,
-            },
-            {
-                "role": "user",
-                "content": user_prompt,
-            },
-        ],
-        response_format=MemoryExtractionResult,
-    )
+    messages = [
+        {
+            "role": "system",
+            "content": system_prompt,
+        },
+        {
+            "role": "user",
+            "content": user_prompt,
+        },
+    ]
+    try:
+        response = await client.chat.completions.parse(
+            model=settings.llm_model,
+            messages=messages,
+            response_format=MemoryExtractionResult,
+        )
+    except RateLimitError:
+        logger.warning("Primary memory LLM rate-limited; using fallback model")
+        response = await client.chat.completions.parse(
+            model=settings.llm_fallback_model,
+            messages=messages,
+            reasoning_effort="none",
+            response_format=MemoryExtractionResult,
+        )
 
     result = response.choices[0].message.parsed
 

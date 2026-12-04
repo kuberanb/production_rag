@@ -31,6 +31,7 @@ class Settings(BaseSettings):
 
     # LLM
     llm_model: str = "gpt-4.1-mini"
+    llm_fallback_model: str = "gpt-6-luna"
 
     model_config = SettingsConfigDict(
         env_file=".env",

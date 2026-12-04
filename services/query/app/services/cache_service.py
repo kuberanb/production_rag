@@ -26,7 +26,7 @@ def _vector_bytes(embedding: list[float]) -> bytes:
 
 def _scope(version: str) -> str:
     # Model or prompt changes must not reuse answers from an older deployment.
-    value = f"{version}:{settings.embedding_model}:{settings.llm_model}:prompt-v1"
+    value = f"{version}:{settings.embedding_model}:{settings.llm_model}:{settings.llm_fallback_model}:prompt-v1"
     return hashlib.sha256(value.encode()).hexdigest()
 
 
